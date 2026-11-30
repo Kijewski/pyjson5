@@ -57,4 +57,5 @@ test: wheel
 	pip install --force dist/pyjson5-*.whl
 	python scripts/run-minefield-test.py
 	python scripts/run-tests.py
+	python scripts/run-tests.py tests/fixtures
 	python scripts/run-threaded-test.py

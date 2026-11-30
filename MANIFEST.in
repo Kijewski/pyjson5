@@ -9,5 +9,6 @@ include requirements*.txt
 recursive-include docs **
 recursive-include scripts **
 recursive-include src **
+recursive-include tests **
 recursive-include third-party/json5-tests **
 recursive-include third-party/JSONTestSuite/test_parsing **
