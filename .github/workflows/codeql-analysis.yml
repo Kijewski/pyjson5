@@ -8,14 +8,20 @@ on:
   schedule:
     - cron: '41 21 * * 3'
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
     permissions:
-      actions: read
+      actions: read  # Required by CodeQL to read workflow run information
       contents: read
-      security-events: write
+      security-events: write  # Required to upload CodeQL results to code scanning
 
     strategy:
       fail-fast: false
@@ -24,18 +30,19 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v7
+      uses: actions/checkout@v7.0.1
       with:
         submodules: true
+        persist-credentials: false
 
     - name: Cache pip
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         key: codeql-analysis--${{ github.event.inputs.os }}--${{ github.event.inputs.python }}--${{ hashFiles('./requirements-dev.txt') }}
         path: ~/.cache/pip
 
     - name: Setup python
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: ${{ github.event.inputs.python }}
 
