@@ -3,13 +3,10 @@ cdef AlwaysTrue _raise_decoder(cls, msg, extra=None, result=None) except True:
 
 
 cdef inline object _format_found(uint32_t found):
-    # ``f'{found:c}'`` raises ``OverflowError: %c arg not in range(0x110000)``
-    # when the offending value is not a Unicode code point, e.g. an out-of-range
-    # eight-digit ``\U`` escape (issue #72) or EOF cast to ``uint32_t``.
-    # Fall back to the plain code point notation in that case.
+    # ``f'{found:c}'`` raises OverflowError above U+10FFFF (issue #72).
     if found <= 0x10ffff:
         return f'{found:c}'
-    return f'U+{found:04X}'
+    return None
 
 
 cdef AlwaysTrue _raise_unclosed(const char *what, Py_ssize_t start) except True:
