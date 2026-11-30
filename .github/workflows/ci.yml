@@ -42,19 +42,14 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: cache--${{ matrix.os }}--${{ matrix.python }}--${{ hashFiles('./requirements*.txt', './Makefile', './tox.toml') }}
-          restore-keys: cache--${{ matrix.os }}--${{ matrix.python }}--
-          path: ~/.cache/pip
-
       - name: Setup python
         id: setup-python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
+          cache: pip
+          cache-dependency-path: tox.toml
 
       - name: Display Python version
         run: |
@@ -106,17 +101,12 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: lint--${{ hashFiles('./requirements*.txt', './Makefile') }}
-          restore-keys: lint--
-          path: ~/.cache/pip
-
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
 
       - name: Display Python version
         run: python -c 'import sys; print(sys.version)'
