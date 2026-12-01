@@ -244,13 +244,11 @@ cdef object _decode_string(ReaderRef reader, int32_t *c_in_out):
 cdef object _decode_double(StackHeapString[char] &buf, Py_ssize_t start):
     cdef double d0
     cdef from_chars_result result
-
-    if has_invalid_exponent(buf.data()):
-        _raise_unclosed('NumericLiteral', start)
+    cdef const char *end = buf.data() + buf.size() - 1  # buf is NUL-terminated
 
     d0 = 0.0  # silence warning
-    result = from_chars(buf.data(), buf.data() + buf.size(), d0, fmt_json_or_infnan)
-    if <int>(result.ec):
+    result = from_chars(buf.data(), end, d0, fmt_json_or_infnan)
+    if <int>(result.ec) or result.ptr != end:
         _raise_unclosed('NumericLiteral', start)
 
     return PyFloat_FromDouble(d0)
