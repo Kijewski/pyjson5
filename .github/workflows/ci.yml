@@ -42,18 +42,14 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: cache--${{ matrix.os }}--${{ matrix.python }}--${{ hashFiles('./requirements*.txt', './Makefile') }}
-          restore-keys: cache--${{ matrix.os }}--${{ matrix.python }}--
-          path: ~/.cache/pip
-
       - name: Setup python
+        id: setup-python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
+          cache: pip
+          cache-dependency-path: tox.toml
 
       - name: Display Python version
         run: |
@@ -61,19 +57,22 @@ jobs:
           python -c 'import sysconfig; print("Py_GIL_DISABLED =", sysconfig.get_config_var("Py_GIL_DISABLED"))'
         shell: bash
 
-      - name: Update pip
-        run: python -m pip install -U pip wheel setuptools
+      - name: Install tox
+        run: python -m pip install -U pip tox
 
-      - name: Install requirements
-        run: python -m pip install -Ur requirements-dev.txt
-
-      - name: Compile project
-        run: make install
+      - name: Build and install project
+        run: tox run -e "$TOX_ENV" --discover "$PYTHON_PATH" --notest
+        shell: bash
+        env:
+          TOX_ENV: ${{ matrix.python }}
+          PYTHON_PATH: ${{ steps.setup-python.outputs.python-path }}
 
       - name: Verify free-threading opt-in (free-threaded builds only)
         if: endsWith(matrix.python, 't')
+        env:
+          TOX_ENV: ${{ matrix.python }}
         run: |
-          python -W error::RuntimeWarning -c "
+          tox exec -e "$TOX_ENV" --skip-pkg-install -- python -W error::RuntimeWarning -c "
           import sys, warnings
           with warnings.catch_warnings(record=True) as caught:
               warnings.simplefilter('always')
@@ -86,14 +85,11 @@ jobs:
           "
         shell: bash
 
-      - name: Run JSON5 tests suite
-        run: python scripts/run-tests.py
-
-      - name: Run "JSON is a Minefield" suite
-        run: python scripts/run-minefield-test.py
-
-      - name: Run threaded stress test
-        run: python scripts/run-threaded-test.py --iterations 1000
+      - name: Run test suites
+        run: tox run -e "$TOX_ENV" --skip-pkg-install
+        shell: bash
+        env:
+          TOX_ENV: ${{ matrix.python }}
 
   lint:
     name: Lint
@@ -105,17 +101,12 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: lint--${{ hashFiles('./requirements*.txt', './Makefile') }}
-          restore-keys: lint--
-          path: ~/.cache/pip
-
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
 
       - name: Display Python version
         run: python -c 'import sys; print(sys.version)'
