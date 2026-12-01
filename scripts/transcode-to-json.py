@@ -8,7 +8,7 @@ from logging import basicConfig, DEBUG, getLogger
 from math import isnan
 from pathlib import Path
 
-from pyjson5 import decode, encode
+from pyjson5 import decode, encode, Json5DecoderException
 
 
 def eq_with_nans(left, right):
@@ -64,9 +64,15 @@ if __name__ == "__main__":
 
     try:
         obj = decode(data)
-    except Exception:
+    except Json5DecoderException:
         logger.error("Could not parse content: %s", args.input)
         raise SystemExit(1)
+    except Exception:
+        # Anything other than a Json5DecoderException is a bug in the decoder
+        logger.error(
+            "Unexpected exception while parsing: %s", args.input, exc_info=True
+        )
+        raise SystemExit(2)
 
     try:
         json_obj = loads(data)
