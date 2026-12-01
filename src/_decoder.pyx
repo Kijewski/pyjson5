@@ -248,10 +248,10 @@ cdef object _decode_double(StackHeapString[char] &buf, Py_ssize_t start):
 
     d0 = 0.0  # silence warning
     result = from_chars(buf.data(), end, d0, fmt_json_or_infnan)
-    if <int>(result.ec) or result.ptr != end:
-        _raise_unclosed('NumericLiteral', start)
+    if <int>(result.ec) or result.ptr == end:
+        return PyFloat_FromDouble(d0)
 
-    return PyFloat_FromDouble(d0)
+    _raise_unclosed('NumericLiteral', start)
 
 
 cdef object _decode_number_leading_zero(ReaderRef reader, StackHeapString[char] &buf,
