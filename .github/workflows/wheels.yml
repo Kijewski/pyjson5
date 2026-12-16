@@ -31,7 +31,7 @@ jobs:
 
       - id: set-matrix
         run: |
-          TARGETS="$(python -m cibuildwheel --archs "x86_64 i686 aarch64 ppc64le s390x armv7l riscv64" --print-build-identifiers)"
+          TARGETS="$(python -m cibuildwheel --archs "x86_64 i686 aarch64 ppc64le s390x armv7l riscv64" --print-build-identifiers | tr -d '\r')"
           echo 'matrix=["'$(echo $TARGETS | sed -e 's/ /","/g')'"]' >> $GITHUB_OUTPUT
         shell: bash
         env:
@@ -61,7 +61,7 @@ jobs:
 
       - id: set-matrix
         run: |
-          TARGETS="$(python -m cibuildwheel --platform pyodide --archs "wasm32" --print-build-identifiers)"
+          TARGETS="$(python -m cibuildwheel --platform pyodide --archs "wasm32" --print-build-identifiers | tr -d '\r')"
           echo 'matrix=["'$(echo $TARGETS | sed -e 's/ /","/g')'"]' >> $GITHUB_OUTPUT
         shell: bash
         env:
@@ -92,7 +92,7 @@ jobs:
 
       - id: set-matrix
         run: |
-          TARGETS="$(python -m cibuildwheel --archs "x86_64 arm64 universal2" --print-build-identifiers)"
+          TARGETS="$(python -m cibuildwheel --archs "x86_64 arm64 universal2" --print-build-identifiers | tr -d '\r')"
           echo 'matrix=["'$(echo $TARGETS | sed -e 's/ /","/g')'"]' >> $GITHUB_OUTPUT
         shell: bash
         env:
@@ -122,7 +122,7 @@ jobs:
 
       - id: set-matrix
         run: |
-          TARGETS="$(python -m cibuildwheel --archs "AMD64 x86 ARM64" --print-build-identifiers)"
+          TARGETS="$(python -m cibuildwheel --archs "AMD64 x86 ARM64" --print-build-identifiers | tr -d '\r')"
           echo 'matrix=["'$(echo $TARGETS | sed -e 's/ /","/g')'"]' >> $GITHUB_OUTPUT
         shell: bash
         env:
