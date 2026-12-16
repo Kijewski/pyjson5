@@ -138,6 +138,7 @@ jobs:
     needs:
       - linux-define-matrix
     strategy:
+      fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.linux-define-matrix.outputs.matrix) }}
 
@@ -193,6 +194,7 @@ jobs:
     needs:
       - pyodide-define-matrix
     strategy:
+      fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.pyodide-define-matrix.outputs.matrix) }}
 
@@ -242,6 +244,7 @@ jobs:
     needs:
       - macos-define-matrix
     strategy:
+      fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.macos-define-matrix.outputs.matrix) }}
 
@@ -292,6 +295,7 @@ jobs:
     needs:
       - windows-define-matrix
     strategy:
+      fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.windows-define-matrix.outputs.matrix) }}
 
