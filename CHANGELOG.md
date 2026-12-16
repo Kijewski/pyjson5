@@ -1,6 +1,6 @@
 # Changelog
 
-**Unreleased**
+**2.1.0 (2026-12-16)**
 
 * Switch from ``fast_double_parser`` to ``fast_float`` (by Stephen Rosen, [#108](https://github.com/Kijewski/pyjson5/pull/108))
 * Update for Python 3.15, require at least 3.10 and drop 3.13t wheels (by Edgar Ramírez, [#157](https://github.com/Kijewski/pyjson5/pull/157))
