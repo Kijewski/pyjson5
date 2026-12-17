@@ -170,40 +170,33 @@ jobs:
 
     needs:
       - linux-define-matrix
+      - sdist
     strategy:
       fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.linux-define-matrix.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Download sdist
+        uses: actions/download-artifact@v8.0.2
         with:
-          submodules: true
-          persist-credentials: false
+          name: sdist
+          path: dist
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4.4.0
         with:
           platforms: all
 
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: linux--${{ hashFiles('./requirements-dev.txt') }}
-          path: ~/.cache/pip
-
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
 
-      - run: python -m pip install -U pip wheel setuptools
-      - run: python -m pip install -Ur requirements-dev.txt
+      - run: python -m pip install -U pip
       - run: python -m pip install -U 'cibuildwheel==4.*'
 
-      - run: make prepare
-
-      - run: python -m cibuildwheel --output-dir wheelhouse --only ${MATRIX_ONLY}
+      - run: python -m cibuildwheel --output-dir wheelhouse --only "${MATRIX_ONLY}" dist/pyjson5-*.tar.gz
         env:
           CIBW_BUILD_FRONTEND: build
           CIBW_SKIP: 'cp27-* pp*'
@@ -229,35 +222,28 @@ jobs:
 
     needs:
       - pyodide-define-matrix
+      - sdist
     strategy:
       fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.pyodide-define-matrix.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Download sdist
+        uses: actions/download-artifact@v8.0.2
         with:
-          submodules: true
-          persist-credentials: false
-
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: pyodide--${{ hashFiles('./requirements-dev.txt') }}
-          path: ~/.cache/pip
+          name: sdist
+          path: dist
 
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
 
-      - run: python -m pip install -U pip wheel setuptools
-      - run: python -m pip install -Ur requirements-dev.txt
+      - run: python -m pip install -U pip
       - run: python -m pip install -U 'cibuildwheel==4.*'
 
-      - run: make prepare
-
-      - run: python -m cibuildwheel --output-dir wheelhouse --only ${MATRIX_ONLY}
+      - run: python -m cibuildwheel --output-dir wheelhouse --only "${MATRIX_ONLY}" dist/pyjson5-*.tar.gz
         env:
           CIBW_BUILD_FRONTEND: build
           CIBW_SKIP: 'cp27-* pp*'
@@ -279,35 +265,28 @@ jobs:
 
     needs:
       - macos-define-matrix
+      - sdist
     strategy:
       fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.macos-define-matrix.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Download sdist
+        uses: actions/download-artifact@v8.0.2
         with:
-          submodules: true
-          persist-credentials: false
-
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: windows--${{ hashFiles('./requirements-dev.txt') }}
-          path: ~/.cache/pip
+          name: sdist
+          path: dist
 
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
 
-      - run: python -m pip install -U pip wheel setuptools
-      - run: python -m pip install -Ur requirements-dev.txt
+      - run: python -m pip install -U pip
       - run: python -m pip install -U 'cibuildwheel==4.*'
 
-      - run: make prepare
-
-      - run: python -m cibuildwheel --output-dir wheelhouse --only ${MATRIX_ONLY}
+      - run: python -m cibuildwheel --output-dir wheelhouse --only "${MATRIX_ONLY}" dist/pyjson5-*.tar.gz
         env:
           CIBW_BUILD_FRONTEND: build
           CIBW_SKIP: 'cp27-* pp*'
@@ -330,35 +309,29 @@ jobs:
 
     needs:
       - windows-define-matrix
+      - sdist
     strategy:
       fail-fast: false
       matrix:
         only: ${{ fromJSON(needs.windows-define-matrix.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Download sdist
+        uses: actions/download-artifact@v8.0.2
         with:
-          submodules: true
-          persist-credentials: false
-
-      - name: Cache pip
-        uses: actions/cache@v6.1.0
-        with:
-          key: windows--${{ hashFiles('./requirements-dev.txt') }}
-          path: ~/.cache/pip
+          name: sdist
+          path: dist
 
       - name: Setup python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
 
-      - run: python -m pip install -U pip wheel setuptools
-      - run: python -m pip install -Ur requirements-dev.txt
+      - run: python -m pip install -U pip
       - run: python -m pip install -U 'cibuildwheel==4.*'
 
-      - run: make prepare
-
-      - run: python -m cibuildwheel --output-dir wheelhouse --only $env:MATRIX_ONLY
+      - run: python -m cibuildwheel --output-dir wheelhouse --only "${MATRIX_ONLY}" dist/pyjson5-*.tar.gz
+        shell: bash
         env:
           CIBW_BUILD_FRONTEND: build
           CIBW_SKIP: 'cp27-* pp*'
