@@ -133,7 +133,9 @@ jobs:
 
   linux-build:
     name: Build Linux wheels
-    runs-on: ubuntu-latest
+    # manylinux i686 has no network on ubuntu-26.04 (Docker 29.4.2 seccomp blocks socketcall).
+    # Drop this pin once https://github.com/actions/runner-images/issues/14790 is fixed.
+    runs-on: ${{ contains(matrix.only, 'manylinux_i686') && 'ubuntu-24.04' || 'ubuntu-latest' }}
 
     needs:
       - linux-define-matrix
