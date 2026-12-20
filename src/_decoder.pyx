@@ -511,6 +511,13 @@ cdef unicode _decode_identifier_name(ReaderRef reader, int32_t *c_in_out):
             else:
                 _raise_expected_s('UnicodeEscapeSequence', _reader_tell(reader), c1)
 
+            # A backslash can introduce an escape, but cannot be its decoded value.
+            if buf.size() == 0:
+                if c1 == b'\\' or not _is_identifier_start(c1):
+                    _raise_expected_s('IdentifierStart', _reader_tell(reader), c1)
+            elif c1 == b'\\' or not _is_identifier_part(c1):
+                _raise_expected_s('IdentifierPart', _reader_tell(reader), c1)
+
         buf.push_back(c1)
 
         if not _reader_good(reader):
