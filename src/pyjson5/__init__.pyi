@@ -13,6 +13,36 @@ from typing import (
     Union,
 )
 
+from typing_extensions import Self
+
+__all__ = (
+    "decode",
+    "decode_utf8",
+    "decode_latin1",
+    "decode_buffer",
+    "decode_callback",
+    "decode_io",
+    "encode",
+    "encode_bytes",
+    "encode_callback",
+    "encode_io",
+    "encode_noop",
+    "Options",
+    "loads",
+    "load",
+    "dumps",
+    "dump",
+    "Json5Exception",
+    "Json5EncoderException",
+    "Json5UnstringifiableType",
+    "Json5DecoderException",
+    "Json5NestingTooDeep",
+    "Json5EOF",
+    "Json5IllegalCharacter",
+    "Json5ExtraData",
+    "Json5IllegalType",
+)
+
 _Data = TypeVar("_Data", contravariant=True)
 
 class _SupportsRead(Protocol):
@@ -41,13 +71,13 @@ class Options:
     tojson: Final[Optional[str]] = ...
     mappingtypes: Final[Tuple[type, ...]] = ...
 
-    def __init__(
-        self,
+    def __new__(
+        cls,
         *,
         quotationmark: Optional[str] = ...,
         tojson: Optional[str] = ...,
         mappingtypes: Optional[Tuple[type, ...]] = ...,
-    ) -> None: ...
+    ) -> Self: ...
     def update(
         self,
         *,

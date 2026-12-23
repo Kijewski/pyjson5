@@ -2,7 +2,7 @@ all: sdist wheel docs
 
 .DELETE_ON_ERROR:
 
-.PHONY: all sdist wheel clean docs prepare test install
+.PHONY: all sdist wheel clean docs prepare test install stubtest
 
 export PYTHONUTF8 := 1
 export PYTHONIOENCODING := UTF-8
@@ -59,3 +59,6 @@ test: wheel
 	python scripts/run-tests.py
 	python scripts/run-tests.py tests/fixtures
 	python scripts/run-threaded-test.py
+
+stubtest: install
+	python -m mypy.stubtest pyjson5 --allowlist stubtest-allowlist.txt
