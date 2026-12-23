@@ -13,6 +13,8 @@ from typing import (
     Union,
 )
 
+from typing_extensions import Self
+
 _Data = TypeVar("_Data", contravariant=True)
 
 class _SupportsRead(Protocol):
@@ -41,13 +43,13 @@ class Options:
     tojson: Final[Optional[str]] = ...
     mappingtypes: Final[Tuple[type, ...]] = ...
 
-    def __init__(
-        self,
+    def __new__(
+        cls,
         *,
         quotationmark: Optional[str] = ...,
         tojson: Optional[str] = ...,
         mappingtypes: Optional[Tuple[type, ...]] = ...,
-    ) -> None: ...
+    ) -> Self: ...
     def update(
         self,
         *,
