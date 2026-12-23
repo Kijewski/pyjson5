@@ -117,5 +117,5 @@ jobs:
       - name: Install requirements
         run: python -m pip install -Ur requirements-dev.txt
 
-      - name: Compile project
-        run: make install
+      - name: Compile project and check type stubs
+        run: make stubtest
