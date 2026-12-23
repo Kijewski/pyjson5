@@ -61,4 +61,4 @@ test: wheel
 	python scripts/run-threaded-test.py
 
 stubtest: install
-	python -m mypy.stubtest pyjson5
+	python -m mypy.stubtest pyjson5 --allowlist stubtest-allowlist.txt

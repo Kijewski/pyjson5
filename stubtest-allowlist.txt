@@ -1,0 +1,4 @@
+# The runtime accepts *args and **kw; the stub deliberately lists the supported keywords
+pyjson5\.Options\.update
+# Compiled implementation module; its public names are re-exported by the package
+pyjson5\.pyjson5
