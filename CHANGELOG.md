@@ -2,6 +2,7 @@
 
 **Unreleased**
 
+* Run stub tests in CI and fix reported errors
 * Fix the type stub of `decode_buffer()`, which expected `bytes` although the function decodes any
   buffer-protocol object, and named its first parameter `data` although it is `obj` at runtime
 
