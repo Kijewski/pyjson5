@@ -2,6 +2,9 @@
 
 **Unreleased**
 
+* Fix the type stub of `decode_buffer()`, which expected `bytes` although the function decodes any
+  buffer-protocol object, and named its first parameter `data` although it is `obj` at runtime
+
 * Validate escaped characters in unquoted identifiers (by Alla Babyak, [#183](https://github.com/Kijewski/pyjson5/pull/183))
 
   Invalid keys previously accepted, such as `{a\u0020b: 1}`, now raise `Json5IllegalCharacter`.

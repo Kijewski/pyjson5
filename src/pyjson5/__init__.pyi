@@ -75,7 +75,7 @@ def decode_utf8(
     """Decodes JSON5 serialized data from a ``bytes`` object."""
 
 def decode_buffer(
-    data: bytes,
+    obj: Union[bytes, bytearray, memoryview],
     maxdepth: Optional[int] = ...,
     some: bool = ...,
     wordlength: Optional[int] = ...,
