@@ -15,6 +15,34 @@ from typing import (
 
 from typing_extensions import Self
 
+__all__ = (
+    "decode",
+    "decode_utf8",
+    "decode_latin1",
+    "decode_buffer",
+    "decode_callback",
+    "decode_io",
+    "encode",
+    "encode_bytes",
+    "encode_callback",
+    "encode_io",
+    "encode_noop",
+    "Options",
+    "loads",
+    "load",
+    "dumps",
+    "dump",
+    "Json5Exception",
+    "Json5EncoderException",
+    "Json5UnstringifiableType",
+    "Json5DecoderException",
+    "Json5NestingTooDeep",
+    "Json5EOF",
+    "Json5IllegalCharacter",
+    "Json5ExtraData",
+    "Json5IllegalType",
+)
+
 _Data = TypeVar("_Data", contravariant=True)
 
 class _SupportsRead(Protocol):
