@@ -90,11 +90,9 @@ cdef class Options:
 
     def __repr__(self):
         cdef object repr_options = _options_from_ascii(self)
-        cdef object repr_cls = (
-            ''
-            if self.mappingtypes == DEFAULT_MAPPINGTYPES else
-            repr(DEFAULT_MAPPINGTYPES)
-        )
+        cdef object repr_cls = _option_from_ascii(
+            'mappingtypes', self.mappingtypes or None, DEFAULT_MAPPINGTYPES,
+        ) or ''
         return (f'Options('
             f'{repr_options}'
             f'{repr_options and repr_cls and ", "}'

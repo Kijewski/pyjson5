@@ -10,6 +10,9 @@
 
   Invalid keys previously accepted, such as `{a\u0020b: 1}`, now raise `Json5IllegalCharacter`.
 
+* Fix `repr(Options(...))` for a non-default `mappingtypes`, which showed the default
+  `(collections.abc.Mapping,)` without a keyword instead of the configured value
+
 **2.1.0 (2026-12-16)**
 
 * Switch from ``fast_double_parser`` to ``fast_float`` (by Stephen Rosen, [#108](https://github.com/Kijewski/pyjson5/pull/108))
