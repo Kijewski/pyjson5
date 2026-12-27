@@ -165,7 +165,7 @@ cdef extern from 'Python.h':
     object PyUnicode_FromKindAndData(int kind, const void *buf, Py_ssize_t size)
     const char *PyUnicode_AsUTF8AndSize(object o, Py_ssize_t *size) except NULL
 
-    object PyDict_SetDefault(object p, object key, object value)
+    PyObject* PyDict_SetDefault(object p, object key, object value) except NULL
 
     object CallFunction 'PyObject_CallFunction'(PyObject *cb, const char *format, ...)
     object CallObject 'PyObject_CallObject'(PyObject *cb, PyObject *args)

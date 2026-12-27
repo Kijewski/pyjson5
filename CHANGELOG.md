@@ -12,6 +12,8 @@
 
 * Fix `repr(Options(...))` for a non-default `mappingtypes`, which showed the default
   `(collections.abc.Mapping,)` without a keyword instead of the configured value
+* Fix a reference counting error in `Options.update()`, which released a reference to the
+  `mappingtypes` value it did not own and could crash the interpreter
 
 **2.1.0 (2026-12-16)**
 
