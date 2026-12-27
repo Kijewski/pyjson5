@@ -350,7 +350,7 @@ cdef int _encode_decimal(WriterRef writer, object data) except -1:
 
 cdef int _encode_unstringifiable(WriterRef writer, object data) except -1:
     if not data:
-        writer.append_s(writer, b'none', 4)
+        writer.append_s(writer, b'null', 4)
         return True
 
     Py_EnterRecursiveCall(' while encoding JSON5 object with vars(obj) fallback')

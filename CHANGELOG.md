@@ -10,6 +10,9 @@
 
   Invalid keys previously accepted, such as `{a\u0020b: 1}`, now raise `Json5IllegalCharacter`.
 
+* Encode a falsy object that has no JSON5 representation as `null` instead of the invalid
+  literal `none`
+
 **2.1.0 (2026-12-16)**
 
 * Switch from ``fast_double_parser`` to ``fast_float`` (by Stephen Rosen, [#108](https://github.com/Kijewski/pyjson5/pull/108))
