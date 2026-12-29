@@ -26,18 +26,25 @@ jobs:
           - ubuntu-latest
           - macos-latest
           - windows-latest
-        python:
-          - '3.10'
-          - '3.13'
-          - '3.14'
-          - '3.15'
-          - '3.14t'
-          - '3.15t'
         include:
           - os: ubuntu-latest
-            python: '3.16'
-          - os: ubuntu-latest
-            python: pypy3.12
+            extra-pythons: |-
+              pypy3.12
+              3.16
+    env:
+      # macOS runners are scarce, so all versions are tested in a single job per platform.
+      # setup-python puts the last version first on the PATH, so that one runs tox. PyPy has to
+      # come before the CPython versions, or tox could pick it for the "3.12" environment.
+      PYTHONS: |-
+        ${{ matrix.extra-pythons }}
+        3.10
+        3.11
+        3.12
+        3.13
+        3.14t
+        3.15t
+        3.14
+        3.15
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -46,53 +53,42 @@ jobs:
           persist-credentials: false
 
       - name: Setup python
-        id: setup-python
         uses: actions/setup-python@v7.1.0
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ env.PYTHONS }}
           allow-prereleases: true
           cache: pip
           cache-dependency-path: tox.toml
 
-      - name: Display Python version
-        run: |
-          python -c 'import sys; print(sys.version)'
-          python -c 'import sysconfig; print("Py_GIL_DISABLED =", sysconfig.get_config_var("Py_GIL_DISABLED"))'
-        shell: bash
-
       - name: Install tox
         run: python -m pip install -U pip tox
 
-      - name: Build and install project
-        run: tox run -e "$TOX_ENV" --discover "$PYTHON_PATH" --notest
+      # tox carries on with the remaining versions if one of them fails, and prints a summary.
+      - name: Build project and run test suites
+        id: tests
+        run: tox run --skip-missing-interpreters false -e "$(echo "$PYTHONS" | xargs | tr ' ' ',')"
         shell: bash
-        env:
-          TOX_ENV: ${{ matrix.python }}
-          PYTHON_PATH: ${{ steps.setup-python.outputs.python-path }}
 
       - name: Verify free-threading opt-in (free-threaded builds only)
-        if: endsWith(matrix.python, 't')
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         env:
-          TOX_ENV: ${{ matrix.python }}
+          CHECK: |
+            import sys, warnings
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always')
+                import pyjson5
+                assert pyjson5.encode({'ok': True}) == '{"ok":true}'
+            gil_reenable = [w for w in caught if 'GIL' in str(w.message) and 'enabled' in str(w.message)]
+            assert not gil_reenable, f'GIL was re-enabled on import: {gil_reenable}'
+            assert sys._is_gil_enabled() is False, 'GIL is enabled at runtime'
+            print('OK: pyjson5 loaded without re-enabling the GIL')
         run: |
-          tox exec -e "$TOX_ENV" --skip-pkg-install -- python -W error::RuntimeWarning -c "
-          import sys, warnings
-          with warnings.catch_warnings(record=True) as caught:
-              warnings.simplefilter('always')
-              import pyjson5
-              assert pyjson5.encode({'ok': True}) == '{\"ok\":true}'
-          gil_reenable = [w for w in caught if 'GIL' in str(w.message) and 'enabled' in str(w.message)]
-          assert not gil_reenable, f'GIL was re-enabled on import: {gil_reenable}'
-          assert sys._is_gil_enabled() is False, 'GIL is enabled at runtime'
-          print('OK: pyjson5 loaded without re-enabling the GIL')
-          "
+          for TOX_ENV in $PYTHONS; do
+            if [[ "$TOX_ENV" == *t ]]; then
+              tox exec -e "$TOX_ENV" --skip-pkg-install -- python -W error::RuntimeWarning -c "$CHECK"
+            fi
+          done
         shell: bash
-
-      - name: Run test suites
-        run: tox run -e "$TOX_ENV" --skip-pkg-install
-        shell: bash
-        env:
-          TOX_ENV: ${{ matrix.python }}
 
   lint:
     name: Lint
