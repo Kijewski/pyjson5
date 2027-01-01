@@ -330,13 +330,24 @@ cdef int _encode_float(WriterRef writer, object data) except -1:
 
 
 cdef int _encode_long(WriterRef writer, object data) except -1:
+    cdef object ex, formatted
+    cdef const char *string
+    cdef Py_ssize_t length = 0  # silence warning
+
     if PyBool_Check(data):
         if data is True:
             writer.append_s(writer, 'true', 4)
         else:
             writer.append_s(writer, 'false', 5)
     else:
-        _encode_format_string(writer, data, DEFAULT_INTFORMAT)
+        try:
+            formatted = PyUnicode_Format(DEFAULT_INTFORMAT, data)
+        except ValueError as ex:
+            # the integer has more than sys.get_int_max_str_digits() digits
+            raise Json5EncoderException(f'Could not stringify integer: {ex}') from ex
+
+        string = PyUnicode_AsUTF8AndSize(formatted, &length)
+        writer.append_s(writer, string, length)
     return True
 
 
