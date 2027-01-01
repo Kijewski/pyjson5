@@ -60,6 +60,7 @@ test: wheel
 	python scripts/run-tests.py tests/fixtures
 	python scripts/run-threaded-test.py
 	python scripts/run-options-test.py
+	python scripts/run-long-integer-test.py
 
 stubtest: install
 	python -m mypy.stubtest pyjson5 --allowlist stubtest-allowlist.txt
